@@ -176,4 +176,4 @@ Errores de la IA detectados por el camino, ya corregidos:
 - **Faltaba timeout en las peticiones:** se descubrió porque un e2e falló durante un pico de latencia de la API.
 - **En la APK, "atrás" cerraba la app y el arranque se quedaba en blanco unos segundos.**
 
-**Tiempo:** ~X h en total. Las 3 horas orientativas cubren de sobra lo que pedía el enunciado; el resto son los extras.
+**Tiempo:** ≈ 2 h en total, medidas a partir de la conversación con la IA y de los commits, sin multiplicadores. Lo que pedía el enunciado estaba completo y con tests a los ~38 min; el resto son los extras, la revisión y la documentación. Detalle por tarea en [docs/TIEMPOS.md](docs/TIEMPOS.md).
