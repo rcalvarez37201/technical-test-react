@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import { ArrowLeft, MousePointerClick } from 'lucide-react'
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Toaster } from 'sonner'
 import { Button } from './components/ui/Button'
 import { EmptyState } from './components/ui/EmptyState'
@@ -22,7 +23,11 @@ export function App() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <Toaster position="top-right" theme="system" richColors closeButton />
+      {/* Portaled out of #root so toasts stay interactive (and on top) while a modal makes the app inert. */}
+      {createPortal(
+        <Toaster position="top-right" theme="system" richColors closeButton />,
+        document.body,
+      )}
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6">
           <img src="/favicon.svg" alt="" className="size-7" />

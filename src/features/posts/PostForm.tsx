@@ -71,7 +71,7 @@ export function PostForm({
           <input
             ref={titleRef}
             id={`${id}-title`}
-            autoFocus
+            data-autofocus
             value={values.title}
             onChange={(event) => setValues({ ...values, title: event.target.value })}
             onBlur={() => setTouched((t) => ({ ...t, title: true }))}

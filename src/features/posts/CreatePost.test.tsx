@@ -19,6 +19,18 @@ const postTitles = () =>
     .map((heading) => heading.textContent)
 
 describe('create post', () => {
+  test('opens a modal focused on the title; Esc closes it and restores focus', async () => {
+    const { user } = await openCreateForm()
+
+    const dialog = screen.getByRole('dialog', { name: /nueva publicación/i })
+    expect(dialog).toHaveAccessibleDescription(/se publicará como leanne graham/i)
+    expect(within(dialog).getByLabelText(/título/i)).toHaveFocus()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /nueva publicación/i })).toHaveFocus()
+  })
+
   test('validates required fields without calling the API', async () => {
     const onPost = vi.fn()
     server.use(http.post(`${API_URL}/posts`, onPost))
@@ -59,7 +71,7 @@ describe('create post', () => {
 
     release()
     expect(await screen.findByText('Publicación creada')).toBeInTheDocument()
-    expect(screen.queryByLabelText(/título/i)).not.toBeInTheDocument() // form closed
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(postTitles()[0]).toBe('Mi primera publicación') // trimmed, on top
     expect(screen.getByText('Nueva')).toBeInTheDocument()
     expect(screen.getByText('3 publicaciones')).toBeInTheDocument()

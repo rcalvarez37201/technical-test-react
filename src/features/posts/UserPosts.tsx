@@ -5,6 +5,7 @@ import type { User } from '../../api/types'
 import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { ErrorState } from '../../components/ui/ErrorState'
+import { Modal } from '../../components/ui/Modal'
 import { SearchInput } from '../../components/ui/SearchInput'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { useCreatePost } from '../../hooks/usePostMutations'
@@ -39,39 +40,40 @@ export function UserPosts({ user }: { user: User }) {
             </p>
           )}
         </div>
-        {!creating && (
-          <Button
-            onClick={() => setCreating(true)}
-            disabled={!posts}
-            icon={<Plus aria-hidden="true" className="size-4" />}
-          >
-            Nueva publicación
-          </Button>
-        )}
+        <Button
+          onClick={() => setCreating(true)}
+          disabled={!posts}
+          icon={<Plus aria-hidden="true" className="size-4" />}
+        >
+          Nueva publicación
+        </Button>
       </div>
 
-      {creating && (
-        <div className="animate-fade-in rounded-2xl border border-brand-500/30 bg-white p-4 shadow-sm sm:p-5 dark:bg-slate-900/50">
-          <h3 className="mb-4 font-semibold">Nueva publicación</h3>
-          <PostForm
-            submitLabel="Publicar"
-            submittingLabel="Publicando…"
-            onCancel={() => setCreating(false)}
-            onSubmit={async (values) => {
-              try {
-                await createPost.mutateAsync(values)
-              } catch (error) {
-                toast.error('No se pudo publicar', { description: (error as Error).message })
-                throw error
-              }
-              toast.success('Publicación creada', { description: values.title })
-              setCreating(false)
-              setQuery('') // make sure the new post isn't hidden by an active search
-              setSort('newest')
-            }}
-          />
-        </div>
-      )}
+      <Modal
+        open={creating}
+        onClose={() => setCreating(false)}
+        dismissible={!createPost.isPending}
+        title="Nueva publicación"
+        description={`Se publicará como ${user.name}.`}
+      >
+        <PostForm
+          submitLabel="Publicar"
+          submittingLabel="Publicando…"
+          onCancel={() => setCreating(false)}
+          onSubmit={async (values) => {
+            try {
+              await createPost.mutateAsync(values)
+            } catch (error) {
+              toast.error('No se pudo publicar', { description: (error as Error).message })
+              throw error
+            }
+            toast.success('Publicación creada', { description: values.title })
+            setCreating(false)
+            setQuery('') // make sure the new post isn't hidden by an active search
+            setSort('newest')
+          }}
+        />
+      </Modal>
 
       <div className="flex gap-2">
         <div className="flex-1">
