@@ -1,14 +1,14 @@
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, FileText, Plus, SearchX } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import type { User } from '../../api/types'
+import type { Post, User } from '../../api/types'
 import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { ErrorState } from '../../components/ui/ErrorState'
 import { Modal } from '../../components/ui/Modal'
 import { SearchInput } from '../../components/ui/SearchInput'
 import { Skeleton } from '../../components/ui/Skeleton'
-import { useCreatePost } from '../../hooks/usePostMutations'
+import { useCreatePost, useDeletePost, useUpdatePost } from '../../hooks/usePostMutations'
 import { usePosts } from '../../hooks/usePosts'
 import { plural, resultCount } from '../../lib/format'
 import { tokenize } from '../../lib/search'
@@ -16,13 +16,17 @@ import { filterPosts, type PostSort } from './filterPosts'
 import { PostForm } from './PostForm'
 import { PostItem } from './PostItem'
 
-/** Posts of the selected user: search, sort and a modal to create new ones. */
+/** Posts of the selected user: search, sort, and modals to create, edit and delete them. */
 export function UserPosts({ user }: { user: User }) {
   const { data: posts, isPending, isError, error, refetch, isFetching } = usePosts(user.id)
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<PostSort>('newest')
   const [creating, setCreating] = useState(false)
+  const [editing, setEditing] = useState<Post | null>(null)
+  const [deleting, setDeleting] = useState<Post | null>(null)
   const createPost = useCreatePost(user.id)
+  const updatePost = useUpdatePost(user.id)
+  const deletePost = useDeletePost(user.id)
 
   const tokens = useMemo(() => tokenize(query), [query])
   const visible = useMemo(() => filterPosts(posts ?? [], tokens, sort), [posts, tokens, sort])
@@ -75,6 +79,77 @@ export function UserPosts({ user }: { user: User }) {
             setSort('newest')
           }}
         />
+      </Modal>
+
+      <Modal
+        open={editing !== null}
+        onClose={() => setEditing(null)}
+        dismissible={!updatePost.isPending}
+        title="Edit post"
+      >
+        {editing && (
+          <PostForm
+            initialValues={{ title: editing.title, body: editing.body }}
+            submitLabel="Save changes"
+            submittingLabel="Saving…"
+            onCancel={() => setEditing(null)}
+            onSubmit={async (values) => {
+              try {
+                await updatePost.mutateAsync({ post: editing, input: values })
+              } catch (error) {
+                toast.error("Couldn't save the changes", { description: (error as Error).message })
+                throw error
+              }
+              toast.success('Post updated', { description: values.title })
+              setEditing(null)
+            }}
+          />
+        )}
+      </Modal>
+
+      <Modal
+        open={deleting !== null}
+        onClose={() => setDeleting(null)}
+        dismissible={!deletePost.isPending}
+        title="Delete post?"
+        description="It will be removed from the list. This can't be undone."
+      >
+        {deleting && (
+          <div className="space-y-5">
+            <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium break-words first-letter:uppercase dark:bg-slate-950/40">
+              {deleting.title}
+            </p>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button
+                variant="ghost"
+                onClick={() => setDeleting(null)}
+                disabled={deletePost.isPending}
+                data-autofocus // safest default: Enter cancels instead of deleting
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                loading={deletePost.isPending}
+                loadingText="Deleting…"
+                onClick={async () => {
+                  try {
+                    await deletePost.mutateAsync(deleting)
+                  } catch (error) {
+                    toast.error("Couldn't delete the post", {
+                      description: (error as Error).message,
+                    })
+                    return
+                  }
+                  toast.success('Post deleted', { description: deleting.title })
+                  setDeleting(null)
+                }}
+              >
+                Delete
+              </Button>
+            </div>
+          </div>
+        )}
       </Modal>
 
       <div className="flex gap-2">
@@ -132,7 +207,7 @@ export function UserPosts({ user }: { user: User }) {
         <ul aria-label={`Posts by ${user.name}`} className="space-y-3">
           {visible.map((post) => (
             <li key={post.id}>
-              <PostItem post={post} tokens={tokens} />
+              <PostItem post={post} tokens={tokens} onEdit={setEditing} onDelete={setDeleting} />
             </li>
           ))}
         </ul>
