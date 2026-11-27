@@ -4,39 +4,38 @@ import { expect, test } from '@playwright/test'
 test.describe('Posts Explorer', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByText('10 usuarios')).toBeVisible()
+    await expect(page.getByText('10 users')).toBeVisible()
   })
 
   test('searches users by a non-visible field', async ({ page }) => {
-    await page.getByRole('searchbox', { name: 'Buscar usuarios' }).fill('gwenborough')
-    await expect(page.getByText('1 de 10 usuarios')).toBeVisible()
+    await page.getByRole('searchbox', { name: 'Search users' }).fill('gwenborough')
+    await expect(page.getByText('1 of 10 users')).toBeVisible()
     await expect(page.getByRole('button', { name: /Leanne Graham/ })).toContainText(
-      /ciudad:\s*Gwenborough/i,
+      /city:\s*Gwenborough/i,
     )
   })
 
   test('creates a post through the modal', async ({ page, isMobile }) => {
     await page.getByRole('button', { name: /Leanne Graham/ }).click()
-    const posts = page.getByRole('list', { name: 'Publicaciones de Leanne Graham' })
+    const posts = page.getByRole('list', { name: 'Posts by Leanne Graham' })
     await expect(posts.getByRole('article')).toHaveCount(10)
-    if (isMobile)
-      await expect(page.getByRole('searchbox', { name: 'Buscar usuarios' })).toBeHidden()
+    if (isMobile) await expect(page.getByRole('searchbox', { name: 'Search users' })).toBeHidden()
 
-    await page.getByRole('button', { name: 'Nueva publicación' }).click()
-    const dialog = page.getByRole('dialog', { name: 'Nueva publicación' })
-    await expect(dialog.getByLabel('Título')).toBeFocused()
+    await page.getByRole('button', { name: 'New post' }).click()
+    const dialog = page.getByRole('dialog', { name: 'New post' })
+    await expect(dialog.getByLabel('Title')).toBeFocused()
 
-    await dialog.getByRole('button', { name: 'Publicar' }).click()
-    await expect(dialog.getByText('El título es obligatorio.')).toBeVisible()
-    await expect(dialog.getByText('El texto es obligatorio.')).toBeVisible()
+    await dialog.getByRole('button', { name: 'Publish' }).click()
+    await expect(dialog.getByText('Title is required.')).toBeVisible()
+    await expect(dialog.getByText('Body is required.')).toBeVisible()
 
-    await dialog.getByLabel('Título').fill('Hola desde Playwright')
-    await dialog.getByLabel('Texto').fill('Una publicación de prueba.')
-    await dialog.getByRole('button', { name: 'Publicar' }).click()
+    await dialog.getByLabel('Title').fill('Hello from Playwright')
+    await dialog.getByLabel('Body').fill('A test post.')
+    await dialog.getByRole('button', { name: 'Publish' }).click()
 
     await expect(dialog).toBeHidden()
-    await expect(page.getByText('Publicación creada')).toBeVisible()
+    await expect(page.getByText('Post published')).toBeVisible()
     await expect(posts.getByRole('article')).toHaveCount(11)
-    await expect(posts.getByRole('article').first()).toContainText('Hola desde Playwright')
+    await expect(posts.getByRole('article').first()).toContainText('Hello from Playwright')
   })
 })

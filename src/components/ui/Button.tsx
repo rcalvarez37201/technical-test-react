@@ -29,6 +29,10 @@ const sizes: Record<Size, string> = {
   md: 'h-10 gap-2 rounded-xl px-4 text-sm',
 }
 
+/**
+ * Shared button. `loading` covers the "waiting for the API" state: it disables
+ * the button (no double submits), shows a spinner and sets aria-busy.
+ */
 export function Button({
   variant = 'primary',
   size = 'md',

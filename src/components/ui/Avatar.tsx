@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 
+// Static class names so Tailwind can see them at build time.
 const palette = [
   'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300',
   'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300',
@@ -17,6 +18,7 @@ function initials(name: string) {
   return (first + last).toUpperCase()
 }
 
+/** Initials avatar; the color is derived from the user id, so it is stable across renders. */
 export function Avatar({
   id,
   name,

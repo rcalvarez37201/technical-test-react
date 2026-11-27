@@ -3,14 +3,21 @@ import { ArrowLeft, MousePointerClick } from 'lucide-react'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Toaster } from 'sonner'
+import { ThemeToggle } from './components/ThemeToggle'
 import { Button } from './components/ui/Button'
 import { EmptyState } from './components/ui/EmptyState'
 import { UserPosts } from './features/posts/UserPosts'
 import { UserCard } from './features/users/UserCard'
 import { UsersPanel } from './features/users/UsersPanel'
 import { useUsers } from './hooks/useUsers'
+import { useTheme } from './lib/theme'
 
+/**
+ * Master/detail layout: users on the left, the selected user's profile and posts
+ * on the right. On small screens they behave as two pages (list → detail).
+ */
 export function App() {
+  const [theme, setTheme] = useTheme()
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null)
   const { data: users } = useUsers()
   const selectedUser = users?.find((user) => user.id === selectedUserId)
@@ -23,11 +30,19 @@ export function App() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      {/* Portaled out of #root so toasts stay interactive (and on top) while a modal makes the app inert. */}
+      {/* Portaled out of #root so toasts stay on top and clickable while a modal makes the app inert. */}
       {createPortal(
-        <Toaster position="top-right" theme="system" richColors closeButton />,
+        <Toaster
+          position="top-right"
+          theme={theme}
+          richColors
+          closeButton
+          offset={{ top: 72 }} // below the sticky header
+          mobileOffset={{ top: 64 }}
+        />,
         document.body,
       )}
+
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6">
           <img src="/favicon.svg" alt="" className="size-7" />
@@ -35,10 +50,13 @@ export function App() {
           <span className="hidden text-sm text-slate-500 sm:inline dark:text-slate-400">
             · JSONPlaceholder
           </span>
+          <div className="ml-auto">
+            <ThemeToggle theme={theme} onChange={setTheme} />
+          </div>
         </div>
       </header>
 
-      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-4 sm:px-6 sm:py-6 lg:grid-cols-[22rem_1fr]">
+      <div className="mx-auto grid w-full max-w-7xl flex-1 items-start gap-6 px-4 py-4 sm:px-6 sm:py-6 lg:grid-cols-[22rem_1fr] lg:items-stretch">
         <aside
           className={clsx(
             'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:sticky lg:top-20 lg:flex lg:h-[calc(100dvh-6.5rem)] lg:flex-col dark:border-slate-800 dark:bg-slate-900/50',
@@ -59,18 +77,18 @@ export function App() {
                 onClick={() => selectUser(null)}
                 icon={<ArrowLeft aria-hidden="true" className="size-4" />}
               >
-                Usuarios
+                Users
               </Button>
               <UserCard user={selectedUser} />
-              {/* Keyed so the search box resets when switching users. */}
+              {/* Keyed so the search box and sort reset when switching users. */}
               <UserPosts key={selectedUser.id} user={selectedUser} />
             </div>
           ) : (
             <div className="grid h-full place-items-center rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
               <EmptyState
                 icon={<MousePointerClick aria-hidden="true" className="size-6" />}
-                title="Selecciona un usuario"
-                description="Verás sus publicaciones y podrás crear nuevas."
+                title="Select a user"
+                description="You'll see their posts and be able to write new ones."
               />
             </div>
           )}

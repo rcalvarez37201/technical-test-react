@@ -8,6 +8,10 @@ import { postsQueryKey } from './usePosts'
 let lastLocalId = 10_000
 const nextLocalId = () => ++lastLocalId
 
+/**
+ * Sends the real POST (so the request is visible and errors are handled), then
+ * prepends the result to the cached list, since the API doesn't store it.
+ */
 export function useCreatePost(userId: number) {
   const queryClient = useQueryClient()
 

@@ -2,12 +2,14 @@ import { Search, X } from 'lucide-react'
 import { useId, useRef } from 'react'
 
 interface SearchInputProps {
+  /** Accessible label; visually hidden because the placeholder and icon already explain the field. */
   label: string
   placeholder: string
   value: string
   onChange: (value: string) => void
 }
 
+/** Controlled search box with a clear button; Escape also clears it. */
 export function SearchInput({ label, placeholder, value, onChange }: SearchInputProps) {
   const id = useId()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -35,12 +37,13 @@ export function SearchInput({ label, placeholder, value, onChange }: SearchInput
             onChange('')
           }
         }}
+        // The native clear button is hidden in favour of our own, consistent across browsers.
         className="h-10 w-full rounded-xl border-0 bg-white pr-9 pl-9 text-sm shadow-sm ring-1 ring-slate-200 transition-shadow ring-inset placeholder:text-slate-400 focus:ring-2 focus:ring-brand-500 focus:outline-none dark:bg-slate-900 dark:ring-slate-700 [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
         <button
           type="button"
-          aria-label="Borrar texto"
+          aria-label="Clear text"
           onClick={() => {
             onChange('')
             inputRef.current?.focus()

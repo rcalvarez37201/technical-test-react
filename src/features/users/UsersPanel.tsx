@@ -9,6 +9,7 @@ import { Highlight } from '../../components/ui/Highlight'
 import { SearchInput } from '../../components/ui/SearchInput'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { useUsers } from '../../hooks/useUsers'
+import { resultCount } from '../../lib/format'
 import { tokenize } from '../../lib/search'
 import { filterUsers, type UserSort } from './filterUsers'
 
@@ -17,11 +18,17 @@ interface UsersPanelProps {
   onSelect: (userId: number) => void
 }
 
+/**
+ * Searchable, sortable list of users. Filtering happens client-side: there are
+ * only 10 users, and it lets us search nested fields (city, company) accent- and
+ * case-insensitively with no network round trips.
+ */
 export function UsersPanel({ selectedUserId, onSelect }: UsersPanelProps) {
   const { data: users, isPending, isError, error, refetch, isFetching } = useUsers()
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<UserSort>('name-asc')
 
+  // Derived state: the visible list is computed from the query, never stored.
   const tokens = useMemo(() => tokenize(query), [query])
   const matches = useMemo(() => filterUsers(users ?? [], tokens, sort), [users, tokens, sort])
 
@@ -30,14 +37,14 @@ export function UsersPanel({ selectedUserId, onSelect }: UsersPanelProps) {
       <div className="space-y-3 border-b border-slate-200 p-4 dark:border-slate-800">
         <div className="flex items-center justify-between gap-2">
           <h2 id="users-heading" className="text-base font-semibold">
-            Usuarios
+            Users
           </h2>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setSort(sort === 'name-asc' ? 'name-desc' : 'name-asc')}
-            aria-label={sort === 'name-asc' ? 'Ordenar de Z a A' : 'Ordenar de A a Z'}
-            title={sort === 'name-asc' ? 'Ordenado A→Z' : 'Ordenado Z→A'}
+            aria-label={sort === 'name-asc' ? 'Sort Z to A' : 'Sort A to Z'}
+            title={sort === 'name-asc' ? 'Sorted A→Z' : 'Sorted Z→A'}
             icon={
               sort === 'name-asc' ? (
                 <ArrowDownAZ aria-hidden="true" className="size-4" />
@@ -50,16 +57,15 @@ export function UsersPanel({ selectedUserId, onSelect }: UsersPanelProps) {
           </Button>
         </div>
         <SearchInput
-          label="Buscar usuarios"
-          placeholder="Nombre, email, ciudad, empresa…"
+          label="Search users"
+          placeholder="Name, email, city, company…"
           value={query}
           onChange={setQuery}
         />
         {users && (
+          // role="status" announces the new count to screen readers as the user types.
           <p role="status" className="text-xs text-slate-500 dark:text-slate-400">
-            {tokens.length > 0
-              ? `${matches.length} de ${users.length} usuarios`
-              : `${users.length} usuarios`}
+            {resultCount(matches.length, users.length, 'user', tokens.length > 0)}
           </p>
         )}
       </div>
@@ -70,7 +76,7 @@ export function UsersPanel({ selectedUserId, onSelect }: UsersPanelProps) {
         ) : isError ? (
           <div className="p-2">
             <ErrorState
-              title="No se pudieron cargar los usuarios"
+              title="Couldn't load users"
               message={error.message}
               onRetry={() => void refetch()}
               retrying={isFetching}
@@ -79,11 +85,11 @@ export function UsersPanel({ selectedUserId, onSelect }: UsersPanelProps) {
         ) : matches.length === 0 ? (
           <EmptyState
             icon={<SearchX aria-hidden="true" className="size-6" />}
-            title="Ningún usuario coincide"
-            description={`No hay resultados para «${query.trim()}».`}
+            title="No users match"
+            description={`Nothing found for “${query.trim()}”.`}
             action={
               <Button variant="secondary" size="sm" onClick={() => setQuery('')}>
-                Limpiar búsqueda
+                Clear search
               </Button>
             }
           />
@@ -118,9 +124,10 @@ export function UsersPanel({ selectedUserId, onSelect }: UsersPanelProps) {
                         @<Highlight text={user.username} tokens={tokens} /> ·{' '}
                         <Highlight text={user.company.name} tokens={tokens} />
                       </span>
+                      {/* Explains matches on fields the row doesn't show, e.g. "City: Gwenborough". */}
                       {hint && (
                         <span className="mt-1 inline-flex max-w-full items-center gap-1 truncate rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                          <span className="capitalize">{hint.label}:</span>
+                          <span className="capitalize">{hint.label}: </span>
                           <span className="truncate">
                             <Highlight text={hint.value} tokens={tokens} />
                           </span>
@@ -138,9 +145,10 @@ export function UsersPanel({ selectedUserId, onSelect }: UsersPanelProps) {
   )
 }
 
+/** Same rhythm as the real rows, so nothing jumps when the data arrives. */
 function UsersSkeleton() {
   return (
-    <div role="status" aria-label="Cargando usuarios" className="space-y-1">
+    <div role="status" aria-label="Loading users" className="space-y-1">
       {Array.from({ length: 7 }, (_, i) => (
         <div key={i} className="flex items-center gap-3 px-3 py-2.5">
           <Skeleton className="size-10 rounded-full" />

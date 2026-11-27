@@ -1,29 +1,31 @@
 import type { User } from '../../api/types'
 import { matchFields, type SearchField } from '../../lib/search'
 
-/** Fields always visible in the list item, so a match there needs no extra hint. */
-const VISIBLE_FIELDS = new Set(['nombre', 'usuario', 'empresa'])
-
+/** Every user field that is searchable, in the order they are reported. */
 export const userSearchFields: SearchField<User>[] = [
-  { label: 'nombre', get: (u) => u.name },
-  { label: 'usuario', get: (u) => u.username },
-  { label: 'empresa', get: (u) => u.company.name },
+  { label: 'name', get: (u) => u.name },
+  { label: 'username', get: (u) => u.username },
+  { label: 'company', get: (u) => u.company.name },
   { label: 'email', get: (u) => u.email },
-  { label: 'ciudad', get: (u) => u.address.city },
-  { label: 'teléfono', get: (u) => u.phone },
-  { label: 'web', get: (u) => u.website },
+  { label: 'city', get: (u) => u.address.city },
+  { label: 'phone', get: (u) => u.phone },
+  { label: 'website', get: (u) => u.website },
 ]
+
+/** Fields already shown in each list row, so a match there needs no extra hint. */
+const VISIBLE_FIELDS = new Set(['name', 'username', 'company'])
 
 export type UserSort = 'name-asc' | 'name-desc'
 
 export interface UserMatch {
   user: User
-  /** First matched field that isn't visible in the list item, to show where the match is. */
+  /** First matched field that isn't visible in the row, so users can see why it matched. */
   hint?: { label: string; value: string }
 }
 
-const collator = new Intl.Collator('es', { sensitivity: 'base' })
+const collator = new Intl.Collator('en', { sensitivity: 'base' })
 
+/** Filters users by the search tokens and sorts them by name. */
 export function filterUsers(users: User[], tokens: string[], sort: UserSort): UserMatch[] {
   const result: UserMatch[] = []
   for (const user of users) {

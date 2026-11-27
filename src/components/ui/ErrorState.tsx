@@ -5,9 +5,11 @@ interface ErrorStateProps {
   title: string
   message?: string
   onRetry?: () => void
+  /** Shows the retry button in its loading state while the refetch is in flight. */
   retrying?: boolean
 }
 
+/** Visible, announced (role="alert") error block with an optional retry action. */
 export function ErrorState({ title, message, onRetry, retrying = false }: ErrorStateProps) {
   return (
     <div
@@ -24,10 +26,10 @@ export function ErrorState({ title, message, onRetry, retrying = false }: ErrorS
           variant="secondary"
           onClick={onRetry}
           loading={retrying}
-          loadingText="Reintentando…"
+          loadingText="Retrying…"
           icon={<RotateCw aria-hidden="true" className="size-4" />}
         >
-          Reintentar
+          Try again
         </Button>
       )}
     </div>

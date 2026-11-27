@@ -4,9 +4,11 @@ interface EmptyStateProps {
   icon: ReactNode
   title: string
   description?: string
+  /** Optional call to action, e.g. a button that clears the search. */
   action?: ReactNode
 }
 
+/** Friendly placeholder for "nothing selected", "no results" and "no data" situations. */
 export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
   return (
     <div className="flex animate-fade-in flex-col items-center gap-3 px-6 py-10 text-center">

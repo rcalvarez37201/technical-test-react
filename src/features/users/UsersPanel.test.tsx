@@ -8,7 +8,7 @@ import { renderWithProviders } from '../../test/utils'
 
 async function renderUsers() {
   const utils = renderWithProviders(<App />)
-  expect(screen.getByRole('status', { name: /cargando usuarios/i })).toBeInTheDocument()
+  expect(screen.getByRole('status', { name: /loading users/i })).toBeInTheDocument()
   const list = await screen.findByRole('list')
   return { ...utils, list }
 }
@@ -21,20 +21,20 @@ describe('users list', () => {
     expect(buttons[0]).toHaveAccessibleName(/^Ervin Howell/)
     expect(buttons[1]).toHaveAccessibleName(/^José Martínez/)
     expect(buttons[2]).toHaveAccessibleName(/^Leanne Graham/)
-    expect(screen.getByText('3 usuarios')).toBeInTheDocument()
+    expect(screen.getByText('3 users')).toBeInTheDocument()
   })
 
   test('searches across fields, ignoring case and accents, and says where it matched', async () => {
     const { user, list } = await renderUsers()
-    const search = screen.getByRole('searchbox', { name: /buscar usuarios/i })
+    const search = screen.getByRole('searchbox', { name: /search users/i })
 
     // "malaga" only appears in José's city (stored as "Málaga").
     await user.type(search, 'MALAGA')
     const buttons = within(list).getAllByRole('button')
     expect(buttons).toHaveLength(1)
     expect(buttons[0]).toHaveTextContent('José Martínez')
-    expect(buttons[0]).toHaveTextContent(/ciudad:\s*Málaga/i)
-    expect(screen.getByText('1 de 3 usuarios')).toBeInTheDocument()
+    expect(buttons[0]).toHaveTextContent(/city:\s*Málaga/i)
+    expect(screen.getByText('1 of 3 users')).toBeInTheDocument()
 
     // Every word must match somewhere: name + company.
     await user.clear(search)
@@ -45,11 +45,11 @@ describe('users list', () => {
 
   test('shows an empty state that clears the search', async () => {
     const { user } = await renderUsers()
-    await user.type(screen.getByRole('searchbox', { name: /buscar usuarios/i }), 'zzz')
+    await user.type(screen.getByRole('searchbox', { name: /search users/i }), 'zzz')
 
-    expect(screen.getByText(/ningún usuario coincide/i)).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /^limpiar búsqueda$/i }))
-    expect(screen.getByText('3 usuarios')).toBeInTheDocument()
+    expect(screen.getByText(/no users match/i)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^clear search$/i }))
+    expect(screen.getByText('3 users')).toBeInTheDocument()
   })
 
   test('shows a visible error and recovers when retrying', async () => {
@@ -63,11 +63,11 @@ describe('users list', () => {
     const { user } = renderWithProviders(<App />)
 
     const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent(/no se pudieron cargar los usuarios/i)
+    expect(alert).toHaveTextContent(/couldn't load users/i)
     expect(alert).toHaveTextContent('(500)')
 
-    await user.click(within(alert).getByRole('button', { name: /reintentar/i }))
-    expect(await screen.findByText('3 usuarios')).toBeInTheDocument()
+    await user.click(within(alert).getByRole('button', { name: /try again/i }))
+    expect(await screen.findByText('3 users')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

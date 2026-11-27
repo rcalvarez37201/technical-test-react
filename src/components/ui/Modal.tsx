@@ -7,7 +7,7 @@ interface ModalProps {
   onClose: () => void
   title: string
   description?: string
-  /** While false (e.g. a request in flight) Esc, backdrop clicks and the close button are ignored. */
+  /** While false (e.g. a request in flight) Escape, backdrop clicks and the close button are ignored. */
   dismissible?: boolean
   children: ReactNode
 }
@@ -31,6 +31,7 @@ export function Modal({
   const dismissibleRef = useRef(dismissible)
   const onCloseRef = useRef(onClose)
 
+  // Latest props in refs, so the open/close effect below only re-runs when `open` changes.
   useEffect(() => {
     dismissibleRef.current = dismissible
     onCloseRef.current = onClose
@@ -44,6 +45,7 @@ export function Modal({
 
     root?.setAttribute('inert', '')
     document.body.style.overflow = 'hidden'
+    // Focus the field marked with data-autofocus, or the panel itself as a fallback.
     const panel = panelRef.current
     const initial = panel?.querySelector<HTMLElement>('[data-autofocus]') ?? panel
     initial?.focus()
@@ -56,6 +58,7 @@ export function Modal({
     }
     document.addEventListener('keydown', onKeyDown)
 
+    // Undo everything and give focus back to whatever opened the modal.
     return () => {
       document.removeEventListener('keydown', onKeyDown)
       root?.removeAttribute('inert')
@@ -95,7 +98,7 @@ export function Modal({
           </div>
           <button
             type="button"
-            aria-label="Cerrar"
+            aria-label="Close"
             onClick={onClose}
             disabled={!dismissible}
             className="-mt-1 -mr-1 grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 disabled:opacity-40 dark:hover:bg-slate-800"

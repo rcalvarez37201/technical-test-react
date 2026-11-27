@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 
+/** Decorative spinner; the element that owns it is responsible for announcing the busy state. */
 export function Spinner({ className }: { className?: string }) {
   return (
     <svg

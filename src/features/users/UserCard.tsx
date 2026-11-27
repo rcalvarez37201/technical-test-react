@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import type { User } from '../../api/types'
 import { Avatar } from '../../components/ui/Avatar'
 
+/** Profile header for the selected user. */
 export function UserCard({ user }: { user: User }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900/50">
@@ -19,10 +20,10 @@ export function UserCard({ user }: { user: User }) {
             {user.email}
           </a>
         </Detail>
-        <Detail icon={<Phone />} label="Teléfono">
+        <Detail icon={<Phone />} label="Phone">
           {user.phone}
         </Detail>
-        <Detail icon={<Globe />} label="Web">
+        <Detail icon={<Globe />} label="Website">
           <a
             href={`https://${user.website}`}
             target="_blank"
@@ -32,10 +33,10 @@ export function UserCard({ user }: { user: User }) {
             {user.website}
           </a>
         </Detail>
-        <Detail icon={<MapPin />} label="Ciudad">
+        <Detail icon={<MapPin />} label="City">
           {user.address.city}
         </Detail>
-        <Detail icon={<Building2 />} label="Empresa" wide>
+        <Detail icon={<Building2 />} label="Company" wide>
           {user.company.name}
           <span className="text-slate-400 dark:text-slate-500"> · {user.company.catchPhrase}</span>
         </Detail>
@@ -44,6 +45,7 @@ export function UserCard({ user }: { user: User }) {
   )
 }
 
+/** One term/description pair: the icon is the visual label, the text label is for screen readers. */
 function Detail({
   icon,
   label,

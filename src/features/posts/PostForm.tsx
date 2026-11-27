@@ -15,6 +15,11 @@ interface PostFormProps {
 
 type Field = keyof PostInput
 
+/**
+ * Create/edit form for a post. Validation runs on every render (it's cheap),
+ * but errors only show once a field has been left or the form was submitted,
+ * so users aren't scolded while typing for the first time.
+ */
 export function PostForm({
   onSubmit,
   onCancel,
@@ -60,10 +65,11 @@ export function PostForm({
 
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
+      {/* Disabling the fieldset locks every field while the request is in flight. */}
       <fieldset disabled={submitting} className="space-y-4">
         <FieldShell
           id={`${id}-title`}
-          label="Título"
+          label="Title"
           error={visibleError('title')}
           length={values.title.trim().length}
           max={POST_LIMITS.title}
@@ -77,14 +83,14 @@ export function PostForm({
             onBlur={() => setTouched((t) => ({ ...t, title: true }))}
             aria-invalid={Boolean(visibleError('title'))}
             aria-describedby={visibleError('title') ? `${id}-title-error` : undefined}
-            placeholder="Un título claro y breve"
+            placeholder="A short, clear title"
             className={fieldClass(Boolean(visibleError('title')))}
           />
         </FieldShell>
 
         <FieldShell
           id={`${id}-body`}
-          label="Texto"
+          label="Body"
           error={visibleError('body')}
           length={values.body.trim().length}
           max={POST_LIMITS.body}
@@ -98,7 +104,7 @@ export function PostForm({
             onBlur={() => setTouched((t) => ({ ...t, body: true }))}
             aria-invalid={Boolean(visibleError('body'))}
             aria-describedby={visibleError('body') ? `${id}-body-error` : undefined}
-            placeholder="¿Qué quieres contar?"
+            placeholder="What do you want to share?"
             className={clsx(fieldClass(Boolean(visibleError('body'))), 'resize-y')}
           />
         </FieldShell>
@@ -106,7 +112,7 @@ export function PostForm({
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button variant="ghost" onClick={onCancel} disabled={submitting}>
-          Cancelar
+          Cancel
         </Button>
         <Button type="submit" loading={submitting} loadingText={submittingLabel}>
           {submitLabel}
@@ -116,6 +122,7 @@ export function PostForm({
   )
 }
 
+/** Label with a required marker and a character counter, the control, and its error message. */
 function FieldShell({
   id,
   label,
