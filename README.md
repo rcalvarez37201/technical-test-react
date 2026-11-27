@@ -37,7 +37,7 @@ npm run dev          # http://localhost:5173
 | `npm run build` / `npm run preview` | Build de producción y servidor para probarlo                                                                                                                                            |
 | `npm run test:e2e`                  | E2E con Playwright contra la API real, en escritorio y en móvil. Usa el Google Chrome instalado; sin Chrome: `npx playwright install chromium` y `PW_CHANNEL=chromium npm run test:e2e` |
 
-**APK de Android:** la genera GitHub Actions (workflow _Android APK_) en cada push a `main`. Se descarga desde la pestaña _Actions_ → la última ejecución → _Artifacts_ → `posts-explorer-apk`. Al crear una etiqueta `v*` también se adjunta a una _release_. Para compilarla en local, con JDK 21 y el Android SDK: `npm run build && npx cap add android && cd android && ./gradlew assembleDebug`.
+**APK de Android:** la genera GitHub Actions (workflow _Android APK_) en cada push a `main`. Se descarga desde la pestaña _Actions_ → la última ejecución → _Artifacts_ → `posts-explorer-apk`. Al crear una etiqueta `v*` también se adjunta a una _release_. Para compilarla en local, con JDK 21 y el Android SDK: `npm run build && npx cap add android && npx capacitor-assets generate --android && cd android && ./gradlew assembleDebug`. Todos los iconos (PWA, Android y pantalla de arranque) salen del logo del header con `npm run icons`.
 
 ## Qué hace
 
@@ -112,7 +112,7 @@ npm run dev          # http://localhost:5173
 
 **Organización:** `api/` (cliente y endpoints tipados), `hooks/` (queries y mutaciones), `features/users` y `features/posts`, `components/ui` (piezas reutilizables) y `lib/` (búsqueda, validación, tema y URL). El código está comentado en inglés, explicando sobre todo el porqué.
 
-**Android:** el proyecto nativo `android/` no se sube al repo. CI lo genera desde `capacitor.config.ts`, así el repo queda limpio. Dentro de la app nativa no se registra el service worker de la PWA: los ficheros ya van en la APK y el worker solo provocaba una recarga al arrancar.
+**Android:** el proyecto nativo `android/` no se sube al repo. CI lo genera desde `capacitor.config.ts`, así el repo queda limpio. Desde Android 15 las apps se dibujan de borde a borde: el header y el contenido respetan las barras del sistema con las variables `--safe-area-inset-*` que inyecta el plugin `SystemBars` de Capacitor, y el color de los iconos de la barra de estado sigue al tema de la app. Dentro de la app nativa no se registra el service worker de la PWA: los ficheros ya van en la APK y el worker solo provocaba una recarga al arrancar.
 
 ## Qué haría con más tiempo
 

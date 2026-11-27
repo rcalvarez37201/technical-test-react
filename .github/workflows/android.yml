@@ -31,6 +31,11 @@ jobs:
       - run: npm run build
       # The native project isn't committed: generate it from capacitor.config.ts.
       - run: npx cap add android
+      # Launcher icons and splash for every density, from assets/ (see scripts/generate-icons.mjs).
+      - run: >-
+          npx capacitor-assets generate --android
+          --iconBackgroundColor '#4f46e5'
+          --splashBackgroundColor '#f8fafc' --splashBackgroundColorDark '#020617'
       - run: ./gradlew assembleDebug --no-daemon
         working-directory: android
       - run: mv android/app/build/outputs/apk/debug/app-debug.apk posts-explorer-debug.apk
