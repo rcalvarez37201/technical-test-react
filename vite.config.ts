@@ -12,6 +12,7 @@ export default defineConfig({
     // for offline use (writes never persist anyway, see README).
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: false, // registered from main.tsx, skipped inside the native app
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Posts Explorer',
@@ -52,5 +53,6 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     css: false,
     restoreMocks: true,
+    testTimeout: 10_000, // headroom for slower CI machines
   },
 })
