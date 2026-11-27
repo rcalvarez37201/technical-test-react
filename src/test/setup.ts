@@ -8,3 +8,6 @@ afterEach(() => {
   server.resetHandlers()
 })
 afterAll(() => server.close())
+
+// jsdom doesn't implement scrolling.
+window.scrollTo = () => {}

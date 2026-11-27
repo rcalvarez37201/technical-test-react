@@ -1,11 +1,23 @@
 import clsx from 'clsx'
-import { MousePointerClick } from 'lucide-react'
+import { ArrowLeft, MousePointerClick } from 'lucide-react'
 import { useState } from 'react'
+import { Button } from './components/ui/Button'
 import { EmptyState } from './components/ui/EmptyState'
+import { UserPosts } from './features/posts/UserPosts'
+import { UserCard } from './features/users/UserCard'
 import { UsersPanel } from './features/users/UsersPanel'
+import { useUsers } from './hooks/useUsers'
 
 export function App() {
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null)
+  const { data: users } = useUsers()
+  const selectedUser = users?.find((user) => user.id === selectedUserId)
+
+  function selectUser(userId: number | null) {
+    setSelectedUserId(userId)
+    // On mobile the detail replaces the list, so start it from the top.
+    window.scrollTo({ top: 0 })
+  }
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -24,14 +36,29 @@ export function App() {
           className={clsx(
             'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:sticky lg:top-20 lg:flex lg:h-[calc(100dvh-6.5rem)] lg:flex-col dark:border-slate-800 dark:bg-slate-900/50',
             // On small screens the list and the detail are two "pages".
-            selectedUserId !== null && 'hidden lg:flex',
+            selectedUser && 'hidden lg:flex',
           )}
         >
-          <UsersPanel selectedUserId={selectedUserId} onSelect={setSelectedUserId} />
+          <UsersPanel selectedUserId={selectedUserId} onSelect={selectUser} />
         </aside>
 
-        <main className={clsx('min-w-0', selectedUserId === null && 'hidden lg:block')}>
-          {selectedUserId === null ? (
+        <main className={clsx('min-w-0', !selectedUser && 'hidden lg:block')}>
+          {selectedUser ? (
+            <div className="space-y-6">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="-ml-2 lg:hidden"
+                onClick={() => selectUser(null)}
+                icon={<ArrowLeft aria-hidden="true" className="size-4" />}
+              >
+                Usuarios
+              </Button>
+              <UserCard user={selectedUser} />
+              {/* Keyed so the search box resets when switching users. */}
+              <UserPosts key={selectedUser.id} user={selectedUser} />
+            </div>
+          ) : (
             <div className="grid h-full place-items-center rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
               <EmptyState
                 icon={<MousePointerClick aria-hidden="true" className="size-6" />}
@@ -39,8 +66,6 @@ export function App() {
                 description="Verás sus publicaciones y podrás crear nuevas."
               />
             </div>
-          ) : (
-            <p>Usuario {selectedUserId}</p>
           )}
         </main>
       </div>
