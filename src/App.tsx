@@ -60,13 +60,15 @@ export function App() {
           theme={theme}
           richColors
           closeButton
-          offset={{ top: 72 }} // below the sticky header
-          mobileOffset={{ top: 64 }}
+          // Below the sticky header, which grows by the status bar height in the Android app.
+          offset={{ top: 'calc(72px + var(--inset-top))' }}
+          mobileOffset={{ top: 'calc(64px + var(--inset-top))' }}
         />,
         document.body,
       )}
 
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
+      {/* pt: keeps the header (and the theme switch) below the phone's status bar. */}
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/80 pt-[var(--inset-top)] backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6">
           <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-7" />
           <h1 className="text-base font-semibold tracking-tight">Posts Explorer</h1>
@@ -79,7 +81,7 @@ export function App() {
         </div>
       </header>
 
-      <div className="mx-auto grid w-full max-w-7xl flex-1 items-start gap-6 px-4 py-4 sm:px-6 sm:py-6 lg:grid-cols-[22rem_1fr] lg:items-stretch">
+      <div className="mx-auto grid w-full max-w-7xl flex-1 items-start gap-6 px-4 pt-4 pb-[calc(1rem+var(--inset-bottom))] sm:px-6 sm:pt-6 sm:pb-[calc(1.5rem+var(--inset-bottom))] lg:grid-cols-[22rem_1fr] lg:items-stretch">
         <aside
           className={clsx(
             'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:sticky lg:top-20 lg:flex lg:h-[calc(100dvh-6.5rem)] lg:flex-col dark:border-slate-800 dark:bg-slate-900/50',

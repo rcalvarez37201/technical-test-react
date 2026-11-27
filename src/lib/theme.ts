@@ -1,3 +1,4 @@
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { useEffect, useState } from 'react'
 
 export type Theme = 'system' | 'light' | 'dark'
@@ -20,6 +21,10 @@ function applyTheme(theme: Theme) {
   const dark = theme === 'dark' || (theme === 'system' && window.matchMedia(DARK_QUERY).matches)
   document.documentElement.classList.toggle('dark', dark)
   document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+  // In the Android app, match the status bar icons to the app (light icons on dark, and vice versa).
+  if (Capacitor.isNativePlatform()) {
+    void SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light })
+  }
 }
 
 /**

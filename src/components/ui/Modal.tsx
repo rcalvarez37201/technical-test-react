@@ -88,7 +88,7 @@ export function Modal({
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className="relative flex max-h-[92dvh] w-full animate-modal-in flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl ring-1 ring-slate-900/5 outline-none sm:max-w-lg sm:rounded-2xl dark:bg-slate-900 dark:ring-white/10"
+        className="relative flex max-h-[calc(92dvh-var(--inset-top))] w-full animate-modal-in flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl ring-1 ring-slate-900/5 outline-none sm:max-w-lg sm:rounded-2xl dark:bg-slate-900 dark:ring-white/10"
       >
         <div className="flex items-start gap-3 border-b border-slate-100 px-5 pt-5 pb-4 dark:border-slate-800">
           <div className="min-w-0 flex-1">
@@ -111,7 +111,7 @@ export function Modal({
             <X aria-hidden="true" className="size-5" />
           </button>
         </div>
-        <div className="overflow-y-auto px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <div className="overflow-y-auto px-5 py-5 pb-[calc(1.25rem+var(--inset-bottom))]">
           {children}
         </div>
       </div>
