@@ -45,9 +45,8 @@ export function PostItem({ post, tokens, onEdit, onDelete }: PostItemProps) {
 
       <div className="mt-4 flex items-center gap-1 border-t border-slate-100 pt-3 dark:border-slate-800">
         <Button
-          variant="ghost"
+          variant="soft-brand"
           size="sm"
-          className="-ml-2.5"
           aria-expanded={showComments}
           aria-controls={commentsId}
           onClick={() => setShowComments(!showComments)}
@@ -59,10 +58,10 @@ export function PostItem({ post, tokens, onEdit, onDelete }: PostItemProps) {
             className={`size-4 transition-transform ${showComments ? 'rotate-180' : ''}`}
           />
         </Button>
-        <div className="ml-auto flex gap-1">
+        <div className="ml-auto flex gap-2">
           {/* Icon-only on mobile; the accessible name keeps the post title for context. */}
           <Button
-            variant="ghost"
+            variant="soft-info"
             size="sm"
             aria-label={`Edit post: ${post.title}`}
             onClick={() => onEdit(post)}
@@ -71,9 +70,8 @@ export function PostItem({ post, tokens, onEdit, onDelete }: PostItemProps) {
             <span className="hidden sm:inline">Edit</span>
           </Button>
           <Button
-            variant="ghost"
+            variant="soft-danger"
             size="sm"
-            className="hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/40 dark:hover:text-red-300"
             aria-label={`Delete post: ${post.title}`}
             onClick={() => onDelete(post)}
             icon={<Trash2 aria-hidden="true" className="size-4" />}
