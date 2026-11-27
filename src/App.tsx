@@ -1,6 +1,5 @@
 import clsx from 'clsx'
 import { ArrowLeft, MousePointerClick } from 'lucide-react'
-import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Toaster } from 'sonner'
 import { ThemeToggle } from './components/ThemeToggle'
@@ -11,6 +10,7 @@ import { UserCard } from './features/users/UserCard'
 import { UsersPanel } from './features/users/UsersPanel'
 import { useUsers } from './hooks/useUsers'
 import { useTheme } from './lib/theme'
+import { useSelectedUserId } from './lib/useSelectedUserId'
 
 /**
  * Master/detail layout: users on the left, the selected user's profile and posts
@@ -18,7 +18,7 @@ import { useTheme } from './lib/theme'
  */
 export function App() {
   const [theme, setTheme] = useTheme()
-  const [selectedUserId, setSelectedUserId] = useState<number | null>(null)
+  const [selectedUserId, setSelectedUserId] = useSelectedUserId()
   const { data: users } = useUsers()
   const selectedUser = users?.find((user) => user.id === selectedUserId)
 
