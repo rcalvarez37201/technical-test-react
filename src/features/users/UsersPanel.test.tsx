@@ -1,5 +1,9 @@
 import { screen, within } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
 import { App } from '../../App'
+import { API_URL } from '../../api/client'
+import { users } from '../../test/fixtures'
+import { server } from '../../test/server'
 import { renderWithProviders } from '../../test/utils'
 
 async function renderUsers() {
@@ -46,5 +50,24 @@ describe('users list', () => {
     expect(screen.getByText(/ningún usuario coincide/i)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /^limpiar búsqueda$/i }))
     expect(screen.getByText('3 usuarios')).toBeInTheDocument()
+  })
+
+  test('shows a visible error and recovers when retrying', async () => {
+    let calls = 0
+    server.use(
+      http.get(`${API_URL}/users`, () => {
+        calls += 1
+        return calls === 1 ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(users)
+      }),
+    )
+    const { user } = renderWithProviders(<App />)
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(/no se pudieron cargar los usuarios/i)
+    expect(alert).toHaveTextContent('(500)')
+
+    await user.click(within(alert).getByRole('button', { name: /reintentar/i }))
+    expect(await screen.findByText('3 usuarios')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
