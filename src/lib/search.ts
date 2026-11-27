@@ -53,11 +53,11 @@ export function highlight(text: string, tokens: readonly string[]): TextChunk[] 
   // Build the normalized string while remembering which original char each normalized char came from.
   let normalized = ''
   const origin: number[] = []
+  // One entry per UTF-16 unit (not per code point), so indexes stay aligned after emoji.
   Array.from(text).reduce((offset, char) => {
-    for (const n of normalize(char)) {
-      normalized += n
-      origin.push(offset)
-    }
+    const n = normalize(char)
+    normalized += n
+    for (let k = 0; k < n.length; k++) origin.push(offset)
     return offset + char.length
   }, 0)
 

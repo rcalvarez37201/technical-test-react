@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 
 interface ModalProps {
@@ -9,6 +9,8 @@ interface ModalProps {
   description?: string
   /** While false (e.g. a request in flight) Escape, backdrop clicks and the close button are ignored. */
   dismissible?: boolean
+  /** Where focus goes on close if the element that opened the modal no longer exists. */
+  finalFocusRef?: RefObject<HTMLElement | null>
   children: ReactNode
 }
 
@@ -23,6 +25,7 @@ export function Modal({
   title,
   description,
   dismissible = true,
+  finalFocusRef,
   children,
 }: ModalProps) {
   const titleId = useId()
@@ -52,7 +55,6 @@ export function Modal({
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape' && dismissibleRef.current) {
-        event.stopPropagation()
         onCloseRef.current()
       }
     }
@@ -63,9 +65,12 @@ export function Modal({
       document.removeEventListener('keydown', onKeyDown)
       root?.removeAttribute('inert')
       document.body.style.overflow = previousOverflow
-      previouslyFocused?.focus()
+      if (previouslyFocused?.isConnected) previouslyFocused.focus()
+      // Reading the ref at close time is the point: it targets whatever exists by then.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      else finalFocusRef?.current?.focus()
     }
-  }, [open])
+  }, [open, finalFocusRef])
 
   if (!open) return null
 

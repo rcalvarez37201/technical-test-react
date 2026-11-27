@@ -18,6 +18,9 @@ const postTitles = () =>
     .map((heading) => heading.textContent)
 
 describe('edit, delete and comments', () => {
+  // Registered here rather than at the end of a test, so a failing assertion can't leak them.
+  afterEach(() => server.events.removeAllListeners())
+
   test('edits a server post with PATCH and updates the list', async () => {
     const patch = vi.fn()
     server.use(
@@ -90,6 +93,8 @@ describe('edit, delete and comments', () => {
     expect(await screen.findByText('Post deleted')).toBeInTheDocument()
     expect(postTitles()).toEqual(['sunt aut facere repellat'])
     expect(screen.getByText('1 post')).toBeInTheDocument()
+    // The Delete button that opened the modal is gone, so focus lands on the list heading.
+    expect(screen.getByRole('heading', { name: 'Posts' })).toHaveFocus()
   })
 
   test('loads comments only when expanded', async () => {
@@ -106,6 +111,5 @@ describe('edit, delete and comments', () => {
     expect(await within(article).findByText('id labore ex et quam')).toBeInTheDocument()
     expect(within(article).getByText('eliseo@gardner.biz')).toBeInTheDocument()
     expect(comments).toHaveBeenCalledTimes(1)
-    server.events.removeAllListeners()
   })
 })

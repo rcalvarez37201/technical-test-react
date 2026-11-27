@@ -7,7 +7,7 @@ import { getPostComments } from '../api/posts'
  */
 export function useComments(postId: number, enabled: boolean) {
   return useQuery({
-    queryKey: ['posts', postId, 'comments'],
+    queryKey: ['comments', { postId }],
     queryFn: ({ signal }) => getPostComments(postId, signal),
     enabled,
   })

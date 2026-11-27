@@ -30,4 +30,13 @@ describe('search', () => {
     ])
     expect(highlight('abc', [])).toEqual([{ text: 'abc', match: false }])
   })
+
+  test('highlight stays aligned after emoji (surrogate pairs)', () => {
+    expect(highlight('a😀b café', tokenize('b cafe'))).toEqual([
+      { text: 'a😀', match: false },
+      { text: 'b', match: true },
+      { text: ' ', match: false },
+      { text: 'café', match: true },
+    ])
+  })
 })

@@ -10,7 +10,14 @@ export function UserCard({ user }: { user: User }) {
       <div className="flex items-center gap-4">
         <Avatar id={user.id} name={user.name} size="lg" />
         <div className="min-w-0">
-          <p className="truncate text-lg font-semibold">{user.name}</p>
+          {/* Focus target when the detail replaces the list on mobile (see App). */}
+          <h2
+            id="user-detail-heading"
+            tabIndex={-1}
+            className="truncate text-lg font-semibold outline-none"
+          >
+            {user.name}
+          </h2>
           <p className="truncate text-sm text-slate-500 dark:text-slate-400">@{user.username}</p>
         </div>
       </div>

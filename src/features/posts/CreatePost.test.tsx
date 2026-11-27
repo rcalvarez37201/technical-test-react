@@ -104,7 +104,8 @@ describe('create post', () => {
 
     expect(await screen.findByText("Couldn't publish the post")).toBeInTheDocument()
     expect(screen.getByLabelText(/title/i)).toHaveValue('Not lost')
-    expect(screen.getByRole('button', { name: /^publish$/i })).toBeEnabled()
+    // Focus returns to the submit button so retrying is one keypress away.
+    expect(screen.getByRole('button', { name: /^publish$/i })).toHaveFocus()
     expect(postTitles()).toHaveLength(2)
   })
 })

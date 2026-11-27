@@ -1,5 +1,5 @@
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, FileText, Plus, SearchX } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import type { Post, User } from '../../api/types'
 import { Button } from '../../components/ui/Button'
@@ -28,6 +28,8 @@ export function UserPosts({ user }: { user: User }) {
   const updatePost = useUpdatePost(user.id)
   const deletePost = useDeletePost(user.id)
 
+  const headingRef = useRef<HTMLHeadingElement>(null)
+
   const tokens = useMemo(() => tokenize(query), [query])
   const visible = useMemo(() => filterPosts(posts ?? [], tokens, sort), [posts, tokens, sort])
 
@@ -35,7 +37,12 @@ export function UserPosts({ user }: { user: User }) {
     <section aria-labelledby="posts-heading" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="posts-heading" className="text-lg font-semibold">
+          <h2
+            ref={headingRef}
+            id="posts-heading"
+            tabIndex={-1}
+            className="text-lg font-semibold outline-none"
+          >
             Posts
           </h2>
           {posts && (
@@ -112,6 +119,7 @@ export function UserPosts({ user }: { user: User }) {
         onClose={() => setDeleting(null)}
         dismissible={!deletePost.isPending}
         title="Delete post?"
+        finalFocusRef={headingRef} // the opener (this post's Delete button) is gone afterwards
         description="It will be removed from the list. This can't be undone."
       >
         {deleting && (
@@ -164,7 +172,12 @@ export function UserPosts({ user }: { user: User }) {
         <Button
           variant="secondary"
           onClick={() => setSort(sort === 'newest' ? 'oldest' : 'newest')}
-          aria-label={sort === 'newest' ? 'Sort: oldest first' : 'Sort: newest first'}
+          // Includes the visible text (WCAG 2.5.3) plus what a click does.
+          aria-label={
+            sort === 'newest'
+              ? 'Newest first, sort oldest first'
+              : 'Oldest first, sort newest first'
+          }
           icon={
             sort === 'newest' ? (
               <ArrowDownWideNarrow aria-hidden="true" className="size-4" />

@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { PostInput } from '../../api/types'
 import { Button } from '../../components/ui/Button'
 import { POST_LIMITS, normalizePost, validatePost } from '../../lib/validation'
@@ -33,6 +33,14 @@ export function PostForm({
   const [submitting, setSubmitting] = useState(false)
   const titleRef = useRef<HTMLInputElement>(null)
   const bodyRef = useRef<HTMLTextAreaElement>(null)
+  const submitRef = useRef<HTMLButtonElement>(null)
+  const [failures, setFailures] = useState(0)
+
+  // While submitting, the fieldset and button are disabled, so focus drops to <body>.
+  // If the request fails, put it back on the submit button so the user can simply retry.
+  useEffect(() => {
+    if (failures > 0) submitRef.current?.focus()
+  }, [failures])
 
   const errors = validatePost(values)
   // Errors appear once a field is left or on submit, never while typing for the first time.
@@ -48,10 +56,11 @@ export function PostForm({
     setSubmitting(true)
     try {
       await onSubmit(normalizePost(values))
+      setSubmitting(false)
     } catch {
       // The caller reports the error; keep the input so nothing is lost.
-    } finally {
       setSubmitting(false)
+      setFailures((n) => n + 1)
     }
   }
 
@@ -81,8 +90,9 @@ export function PostForm({
             value={values.title}
             onChange={(event) => setValues({ ...values, title: event.target.value })}
             onBlur={() => setTouched((t) => ({ ...t, title: true }))}
+            aria-required="true"
             aria-invalid={Boolean(visibleError('title'))}
-            aria-describedby={visibleError('title') ? `${id}-title-error` : undefined}
+            aria-describedby={describedBy(`${id}-title`, visibleError('title'))}
             placeholder="A short, clear title"
             className={fieldClass(Boolean(visibleError('title')))}
           />
@@ -102,8 +112,9 @@ export function PostForm({
             value={values.body}
             onChange={(event) => setValues({ ...values, body: event.target.value })}
             onBlur={() => setTouched((t) => ({ ...t, body: true }))}
+            aria-required="true"
             aria-invalid={Boolean(visibleError('body'))}
-            aria-describedby={visibleError('body') ? `${id}-body-error` : undefined}
+            aria-describedby={describedBy(`${id}-body`, visibleError('body'))}
             placeholder="What do you want to share?"
             className={clsx(fieldClass(Boolean(visibleError('body'))), 'resize-y')}
           />
@@ -114,12 +125,17 @@ export function PostForm({
         <Button variant="ghost" onClick={onCancel} disabled={submitting}>
           Cancel
         </Button>
-        <Button type="submit" loading={submitting} loadingText={submittingLabel}>
+        <Button ref={submitRef} type="submit" loading={submitting} loadingText={submittingLabel}>
           {submitLabel}
         </Button>
       </div>
     </form>
   )
+}
+
+/** The length limit is always described; the error only once it's visible. */
+function describedBy(fieldId: string, error: string | undefined) {
+  return error ? `${fieldId}-error ${fieldId}-limit` : `${fieldId}-limit`
 }
 
 /** Label with a required marker and a character counter, the control, and its error message. */
@@ -142,7 +158,10 @@ function FieldShell({
     <div className="space-y-1.5">
       <div className="flex items-baseline justify-between gap-2">
         <label htmlFor={id} className="text-sm font-medium text-slate-700 dark:text-slate-200">
-          {label} <span className="text-red-500">*</span>
+          {label}{' '}
+          <span aria-hidden="true" className="text-red-500">
+            *
+          </span>
         </label>
         <span
           className={clsx(
@@ -150,12 +169,18 @@ function FieldShell({
             length > max ? 'text-red-600 dark:text-red-400' : 'text-slate-400',
           )}
         >
-          {length}/{max}
+          <span aria-hidden="true">
+            {length}/{max}
+          </span>
+          <span id={`${id}-limit`} className="sr-only">
+            Up to {max} characters.
+          </span>
         </span>
       </div>
       {children}
+      {/* No role="alert": focus moves to the first invalid field, which already reads its error. */}
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p id={`${id}-error`} className="text-sm text-red-600 dark:text-red-400">
           {error}
         </p>
       )}

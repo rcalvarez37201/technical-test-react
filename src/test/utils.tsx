@@ -11,7 +11,8 @@ export function renderWithProviders(ui: ReactElement, options?: RenderOptions) {
     },
   })
   return {
-    user: userEvent.setup(),
+    // No artificial delay between keystrokes: keeps typing-heavy tests fast and far from timeouts.
+    user: userEvent.setup({ delay: null }),
     queryClient,
     ...render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>, options),
   }

@@ -9,7 +9,7 @@ import { renderWithProviders } from '../../test/utils'
 async function renderUsers() {
   const utils = renderWithProviders(<App />)
   expect(screen.getByRole('status', { name: /loading users/i })).toBeInTheDocument()
-  const list = await screen.findByRole('list')
+  const list = await screen.findByRole('list', { name: 'Users' })
   return { ...utils, list }
 }
 

@@ -43,7 +43,8 @@ export function UsersPanel({ selectedUserId, onSelect }: UsersPanelProps) {
             variant="ghost"
             size="sm"
             onClick={() => setSort(sort === 'name-asc' ? 'name-desc' : 'name-asc')}
-            aria-label={sort === 'name-asc' ? 'Sort Z to A' : 'Sort A to Z'}
+            // The accessible name includes the visible text (WCAG 2.5.3) and says what a click does.
+            aria-label={sort === 'name-asc' ? 'A–Z, sort Z to A' : 'Z–A, sort A to Z'}
             title={sort === 'name-asc' ? 'Sorted A→Z' : 'Sorted Z→A'}
             icon={
               sort === 'name-asc' ? (
@@ -94,7 +95,7 @@ export function UsersPanel({ selectedUserId, onSelect }: UsersPanelProps) {
             }
           />
         ) : (
-          <ul className="space-y-1">
+          <ul aria-label="Users" className="space-y-1">
             {matches.map(({ user, hint }) => {
               const selected = user.id === selectedUserId
               return (
@@ -102,6 +103,7 @@ export function UsersPanel({ selectedUserId, onSelect }: UsersPanelProps) {
                   <button
                     type="button"
                     onClick={() => onSelect(user.id)}
+                    data-user-id={user.id}
                     aria-current={selected || undefined}
                     className={clsx(
                       'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors',

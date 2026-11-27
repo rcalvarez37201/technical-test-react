@@ -1,7 +1,8 @@
 import clsx from 'clsx'
 import { ArrowLeft, MousePointerClick } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { Toaster } from 'sonner'
+import { toast, Toaster } from 'sonner'
 import { ThemeToggle } from './components/ThemeToggle'
 import { Button } from './components/ui/Button'
 import { EmptyState } from './components/ui/EmptyState'
@@ -27,6 +28,28 @@ export function App() {
     // On mobile the detail replaces the list, so start it from the top.
     window.scrollTo({ top: 0 })
   }
+
+  // A shared link may point to a user that doesn't exist: say so and clean the URL.
+  useEffect(() => {
+    if (users && selectedUserId !== null && !selectedUser) {
+      toast.error('User not found', { description: `There is no user with id ${selectedUserId}.` })
+      setSelectedUserId(null, { replace: true })
+    }
+  }, [users, selectedUserId, selectedUser, setSelectedUserId])
+
+  // On small screens the list and the detail replace each other, which would leave keyboard
+  // and screen reader focus on a hidden element. Move it to where the user now is.
+  const previousUserId = useRef(selectedUserId)
+  useEffect(() => {
+    const previous = previousUserId.current
+    previousUserId.current = selectedUser?.id ?? null
+    if (previous === (selectedUser?.id ?? null)) return
+    if (window.matchMedia('(min-width: 64rem)').matches) return // both panes visible
+    const target = selectedUser
+      ? document.getElementById('user-detail-heading')
+      : document.querySelector<HTMLElement>(`[data-user-id="${previous}"]`)
+    target?.focus({ preventScroll: true })
+  }, [selectedUser])
 
   return (
     <div className="flex min-h-dvh flex-col">

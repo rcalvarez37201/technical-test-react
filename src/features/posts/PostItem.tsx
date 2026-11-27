@@ -16,8 +16,9 @@ interface PostItemProps {
 /** A single post card with edit/delete actions and expandable comments. */
 export function PostItem({ post, tokens, onEdit, onDelete }: PostItemProps) {
   const [showComments, setShowComments] = useState(false)
-  const commentsId = useId()
-  const titleId = `post-${post.id}-title`
+  const id = useId()
+  const commentsId = `${id}-comments`
+  const titleId = `${id}-title`
 
   return (
     <article

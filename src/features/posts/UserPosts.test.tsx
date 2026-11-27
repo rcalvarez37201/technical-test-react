@@ -53,6 +53,23 @@ describe('user posts', () => {
     expect(screen.getByText('1 of 2 posts')).toBeInTheDocument()
   })
 
+  test('shows an error when posts fail to load, and retry recovers', async () => {
+    let calls = 0
+    server.use(
+      http.get(`${API_URL}/users/:id/posts`, () => {
+        calls += 1
+        return calls === 1 ? HttpResponse.error() : HttpResponse.json(postsByUser[1])
+      }),
+    )
+    const { user } = await selectUser(/leanne graham/i)
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(/couldn't load posts/i)
+    expect(alert).toHaveTextContent(/couldn't reach the server/i) // network error, not HTTP
+    await user.click(within(alert).getByRole('button', { name: /try again/i }))
+    expect(await screen.findByRole('list', { name: /posts by/i })).toBeInTheDocument()
+  })
+
   test('shows an empty state for a user without posts', async () => {
     await selectUser(/josé martínez/i)
     expect(await screen.findByText(/hasn't published anything/i)).toBeInTheDocument()
