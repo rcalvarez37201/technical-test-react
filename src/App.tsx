@@ -68,7 +68,7 @@ export function App() {
 
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6">
-          <img src="/favicon.svg" alt="" className="size-7" />
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-7" />
           <h1 className="text-base font-semibold tracking-tight">Posts Explorer</h1>
           <span className="hidden text-sm text-slate-500 sm:inline dark:text-slate-400">
             · JSONPlaceholder

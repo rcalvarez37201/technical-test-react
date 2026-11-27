@@ -2,6 +2,8 @@
 
 App en React + TypeScript sobre la API pública [JSONPlaceholder](https://jsonplaceholder.typicode.com): lista de usuarios con búsqueda, publicaciones de cada usuario y alta de publicaciones con formulario validado.
 
+**Demo:** https://rcalvarez37201.github.io/technical-test-react/ · **APK de Android:** en [Actions](https://github.com/rcalvarez37201/technical-test-react/actions/workflows/android.yml) (ver [cómo descargarla](#cómo-ejecutarlo)).
+
 [![CI](https://github.com/rcalvarez37201/technical-test-react/actions/workflows/ci.yml/badge.svg)](https://github.com/rcalvarez37201/technical-test-react/actions/workflows/ci.yml)
 [![Android APK](https://github.com/rcalvarez37201/technical-test-react/actions/workflows/android.yml/badge.svg)](https://github.com/rcalvarez37201/technical-test-react/actions/workflows/android.yml)
 
@@ -76,7 +78,7 @@ npm run dev          # http://localhost:5173
   - Se respeta `prefers-reduced-motion`.
 - PWA instalable que funciona sin conexión con los últimos datos cargados.
 - APK de Android con Capacitor, generada en CI.
-- GitHub Actions: checks, build, e2e y APK.
+- GitHub Actions: checks, build, e2e, APK y despliegue de la demo en GitHub Pages.
 
 ## Decisiones
 
