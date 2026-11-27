@@ -9,5 +9,16 @@ afterEach(() => {
 })
 afterAll(() => server.close())
 
-// jsdom doesn't implement scrolling.
+// jsdom lacks these browser APIs; sonner reads matchMedia for the system theme.
 window.scrollTo = () => {}
+window.matchMedia ??= (query: string) =>
+  ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => false,
+  }) as MediaQueryList
