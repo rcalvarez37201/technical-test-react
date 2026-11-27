@@ -10,6 +10,12 @@ const palette = [
   'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300',
 ]
 
+const sizes = {
+  sm: 'size-8 text-xs',
+  md: 'size-10 text-sm',
+  lg: 'size-14 text-lg',
+}
+
 /** "Mrs. Dennis Schulist" -> "DS" */
 function initials(name: string) {
   const words = name.replace(/^(mrs?|ms|dr)\.\s+/i, '').split(/\s+/)
@@ -18,23 +24,30 @@ function initials(name: string) {
   return (first + last).toUpperCase()
 }
 
-/** Initials avatar; the color is derived from the user id, so it is stable across renders. */
-export function Avatar({
-  id,
-  name,
-  size = 'md',
-}: {
-  id: number
+/** Small stable hash so string seeds (e.g. an email) always get the same color. */
+function colorIndex(seed: number | string) {
+  if (typeof seed === 'number') return seed % palette.length
+  let hash = 0
+  for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
+  return hash % palette.length
+}
+
+interface AvatarProps {
+  /** Anything that identifies the person (user id, email); it picks the color. */
+  seed: number | string
   name: string
-  size?: 'md' | 'lg'
-}) {
+  size?: keyof typeof sizes
+}
+
+/** Initials avatar with a color derived from `seed`, so it is stable across renders. */
+export function Avatar({ seed, name, size = 'md' }: AvatarProps) {
   return (
     <span
       aria-hidden="true"
       className={clsx(
         'grid shrink-0 place-items-center rounded-full font-semibold',
-        palette[id % palette.length],
-        size === 'md' ? 'size-10 text-sm' : 'size-14 text-lg',
+        palette[colorIndex(seed)],
+        sizes[size],
       )}
     >
       {initials(name)}

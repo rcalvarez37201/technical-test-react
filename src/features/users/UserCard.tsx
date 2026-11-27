@@ -8,7 +8,7 @@ export function UserCard({ user }: { user: User }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900/50">
       <div className="flex items-center gap-4">
-        <Avatar id={user.id} name={user.name} size="lg" />
+        <Avatar seed={user.id} name={user.name} size="lg" />
         <div className="min-w-0">
           {/* Focus target when the detail replaces the list on mobile (see App). */}
           <h2

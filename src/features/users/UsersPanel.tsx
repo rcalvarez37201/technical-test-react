@@ -112,7 +112,7 @@ export function UsersPanel({ selectedUserId, onSelect }: UsersPanelProps) {
                         : 'hover:bg-slate-100 dark:hover:bg-slate-800/60',
                     )}
                   >
-                    <Avatar id={user.id} name={user.name} />
+                    <Avatar seed={user.id} name={user.name} />
                     <span className="min-w-0 flex-1">
                       <span
                         className={clsx(

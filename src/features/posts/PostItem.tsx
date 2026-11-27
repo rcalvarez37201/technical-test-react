@@ -87,7 +87,7 @@ export function PostItem({ post, tokens, onEdit, onDelete }: PostItemProps) {
       <div
         id={commentsId}
         hidden={!showComments}
-        className="mt-3 rounded-xl bg-slate-50 p-4 dark:bg-slate-950/40"
+        className="mt-3 border-t border-slate-100 pt-4 dark:border-slate-800"
       >
         {showComments && <PostComments post={post} />}
       </div>

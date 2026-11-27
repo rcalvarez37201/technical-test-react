@@ -110,6 +110,9 @@ describe('edit, delete and comments', () => {
 
     expect(await within(article).findByText('id labore ex et quam')).toBeInTheDocument()
     expect(within(article).getByText('eliseo@gardner.biz')).toBeInTheDocument()
+    // Author name and avatar are derived from the email, the only author info the API gives.
+    expect(within(article).getByText('Eliseo')).toBeInTheDocument()
+    expect(within(article).getByText('1 comment')).toBeInTheDocument()
     expect(comments).toHaveBeenCalledTimes(1)
   })
 })
